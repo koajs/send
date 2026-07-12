@@ -765,18 +765,21 @@ describe('send(ctx, file)', () => {
 
       app.use(async (ctx) => {
         await send(ctx, testFilePath, {
-          setHeaders: function (res, path, stats) {
+          setHeaders: function (response, path, stats) {
             expect(path.slice(-normalizedTestFilePath.length)).toBe(
               normalizedTestFilePath
             );
             expect(stats.size).toBe(18);
-            expect(res).toBeTruthy();
+            expect(response).toBe(ctx.response);
 
             // these can be set
-            res.setHeader('Cache-Control', 'max-age=0,must-revalidate');
-            res.setHeader('Last-Modified', 'foo');
+            response.set('Cache-Control', 'max-age=0,must-revalidate');
+            response.set('Last-Modified', 'foo');
+            expect(response.get('Cache-Control')).toBe(
+              'max-age=0,must-revalidate'
+            );
             // this one can not
-            res.setHeader('Content-Length', 9000);
+            response.set('Content-Length', '9000');
           },
         });
       });

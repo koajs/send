@@ -2,7 +2,7 @@ import type {Stats} from 'node:fs';
 import type {ParameterizedContext} from 'koa';
 
 type SetHeaders = (
-  res: ParameterizedContext['res'],
+  response: ParameterizedContext['response'],
   path: string,
   stats: Stats,
 ) => void;
