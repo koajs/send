@@ -15,8 +15,9 @@ export async function isPathExists(targetPath: string) {
   try {
     await asyncFs.access(targetPath);
     return true;
-  } catch {
-    return false;
+  } catch (err) {
+    if ((err as {code?: string}).code === 'ENOENT') return false;
+    throw err;
   }
 }
 
