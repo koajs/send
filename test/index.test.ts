@@ -690,6 +690,21 @@ describe('send(ctx, file)', () => {
         await request(server).get('/').expect(200);
       });
     });
+
+    describe('when trying to get a file without extension with matching .extensions sufficed with a dot in the basename', () => {
+      it('should 200', async () => {
+        const app = new Koa();
+
+        app.use(async (ctx) => {
+          await send(ctx, 'test/fixtures/hello.world', {
+            extensions: ['txt'],
+          });
+        });
+
+        server = app.listen();
+        await request(server).get('/').expect(200).expect('world\n');
+      });
+    });
   });
 
   it('should set the Content-Type', async () => {

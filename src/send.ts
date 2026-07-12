@@ -79,7 +79,7 @@ export async function send(
     encodingExt = '.gz';
   }
 
-  if (extensions && !path.basename(filePath).includes('.')) {
+  if (extensions && !(await isPathExists(filePath))) {
     for (let ext of extensions) {
       if (typeof ext !== 'string')
         throw new TypeError(
