@@ -113,7 +113,7 @@ export async function send(
   }
 
   // inject headers
-  setHeaders?.(ctx.res, filePath, stats);
+  setHeaders?.(ctx.response, filePath, stats);
 
   // stream
   ctx.set('Content-Length', stats.size.toString());
