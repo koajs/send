@@ -1,3 +1,4 @@
+import asyncFs from 'node:fs/promises';
 import path from 'node:path';
 
 import Koa from 'koa';
@@ -5,6 +6,27 @@ import request from 'supertest';
 import { decompress } from 'brotli';
 
 import { send } from '../src';
+import { isPathExists } from '../src/send.utils';
+
+describe('isPathExists(targetPath)', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('returns false when access reports ENOENT', async () => {
+    const error = Object.assign(new Error('missing'), { code: 'ENOENT' });
+    jest.spyOn(asyncFs, 'access').mockRejectedValueOnce(error);
+
+    await expect(isPathExists('missing')).resolves.toBe(false);
+  });
+
+  it('rethrows non-ENOENT access errors', async () => {
+    const error = Object.assign(new Error('denied'), { code: 'EACCES' });
+    jest.spyOn(asyncFs, 'access').mockRejectedValueOnce(error);
+
+    await expect(isPathExists('denied')).rejects.toBe(error);
+  });
+});
 
 describe('send(ctx, file)', () => {
   let server: ReturnType<InstanceType<typeof Koa>['listen']>;
@@ -691,7 +713,7 @@ describe('send(ctx, file)', () => {
       });
     });
 
-    describe('when trying to get a file without extension with matching .extensions sufficed with a dot in the basename', () => {
+    describe('when trying to get a file without extension with matching .extensions suffixed with a dot in the basename', () => {
       it('should 200', async () => {
         const app = new Koa();
 
