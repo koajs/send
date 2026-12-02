@@ -9,6 +9,8 @@ import createError from 'http-errors';
 import type {SendOptions, ParameterizedContext} from './send.types';
 import {isPathExists, isPathHidden, getFileType} from './send.utils';
 
+const encodedSeparator = path.sep === '\\' ? /\\|%2f|%5c/i : /%2f/i;
+
 /**
  * Send file at `path` with the
  * given `options` to the koa `ctx`.
@@ -30,7 +32,6 @@ export async function send(
   // options
   const root = opts.root ? path.resolve(opts.root) : '';
   const trailingSlash = filePath.at(-1) === '/';
-  filePath = filePath.slice(path.parse(filePath).root.length);
   const {index} = opts;
   const maxage = opts.maxage || opts.maxAge || 0;
   const immutable = opts.immutable || false;
@@ -43,7 +44,8 @@ export async function send(
   if (setHeaders && typeof setHeaders !== 'function')
     throw new TypeError('option setHeaders must be function');
 
-  // normalize and decode path
+  if (encodedSeparator.test(filePath)) return ctx.throw(404);
+  filePath = filePath.slice(path.parse(filePath).root.length);
   try {
     filePath = decodeURIComponent(filePath);
   } catch {

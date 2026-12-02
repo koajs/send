@@ -267,6 +267,34 @@ describe('send(ctx, file)', () => {
     });
   });
 
+  describe('when the path contains an encoded separator', () => {
+    const separatorPaths = ['/world%2F', '/world%2f'];
+    if (path.sep === '\\') separatorPaths.push('/world%5C', '/world%5c', '/world\\');
+
+    it.each(separatorPaths)('should reject %s', async (file) => {
+      const app = new Koa();
+
+      app.use(async (ctx) => {
+        ctx.status = 204;
+        await send(ctx, file, { root: 'test/fixtures' });
+      });
+
+      server = app.listen();
+      await request(server).get('/').expect(404);
+    });
+
+    it.each(['/hello.txt', '/hello%2Etxt'])('should serve %s', async (file) => {
+      const app = new Koa();
+
+      app.use(async (ctx) => {
+        await send(ctx, file, { root: 'test/fixtures' });
+      });
+
+      server = app.listen();
+      await request(server).get('/').expect(200).expect('world');
+    });
+  });
+
   describe('when path is malformed', () => {
     it('should 400', async () => {
       const app = new Koa();
