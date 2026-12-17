@@ -22,7 +22,7 @@
     "experimentalDecorators": true,
     "resolveJsonModule": true,
     "baseUrl": ".",
-    "types": ["jest", "node"]
+    "types": ["node"]
   },
   "include": ["./src/**/*.ts"],
   "exclude": ["dist", "node_modules", "src/**/*.test.tsx"]

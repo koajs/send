@@ -1,4 +1,7 @@
+import assert from 'node:assert/strict';
+import type { ReadStream } from 'node:fs';
 import path from 'node:path';
+import { afterEach, describe, it } from 'node:test';
 
 import Koa from 'koa';
 import request from 'supertest';
@@ -29,20 +32,13 @@ describe('send(ctx, file)', () => {
       it('should throw 404 error', async () => {
         const app = new Koa();
 
-        // @ts-ignore
-        let error;
         app.use(async (ctx) => {
-          try {
-            await send(ctx, path.join(__dirname, '/fixtures/hello.txt'));
-          } catch (err) {
-            error = err;
-          }
+          const file = path.join(__dirname, '/fixtures/hello.txt');
+          await assert.rejects(send(ctx, file), { status: 404 });
         });
 
         server = app.listen();
         await request(server).get('/').expect(404);
-        // @ts-ignore
-        expect(error.status).toBe(404);
       });
     });
 
@@ -190,7 +186,7 @@ describe('send(ctx, file)', () => {
 
       app.use(async (ctx) => {
         const sent = await send(ctx, '/test', { format: false });
-        expect(sent).toBeUndefined();
+        assert.equal(sent, undefined);
       });
 
       server = app.listen();
@@ -287,7 +283,7 @@ describe('send(ctx, file)', () => {
       app.use(async (ctx) => {
         const p = '/test/fixtures/user.json';
         const sent = await send(ctx, p);
-        expect(sent).toBe(path.join(__dirname, '/fixtures/user.json'));
+        assert.equal(sent, path.join(__dirname, '/fixtures/user.json'));
       });
 
       server = app.listen();
@@ -402,7 +398,7 @@ describe('send(ctx, file)', () => {
           .set('Accept-Encoding', 'br, deflate, identity')
           .expect('Content-Length', '22')
           .expect(200);
-        expect(response.body).toEqual('{ "name": "tobi" }');
+        assert.equal(response.body, '{ "name": "tobi" }');
       });
 
       it('should return .br path when brotli option is turned on', async () => {
@@ -420,7 +416,7 @@ describe('send(ctx, file)', () => {
           .expect('Content-Length', '22')
           .expect(200);
 
-        expect(response.body).toEqual('{ "name": "tobi" }');
+        assert.equal(response.body, '{ "name": "tobi" }');
       });
 
       it('should not return .br path when brotli option is false', async () => {
@@ -463,7 +459,7 @@ describe('send(ctx, file)', () => {
         app.use(async (ctx) => {
           const p = '/test/fixtures/user.json';
           const sent = await send(ctx, p, { maxage: 5000 });
-          expect(sent).toBe(path.join(__dirname, '/fixtures/user.json'));
+          assert.equal(sent, path.join(__dirname, '/fixtures/user.json'));
         });
 
         server = app.listen();
@@ -479,7 +475,7 @@ describe('send(ctx, file)', () => {
         app.use(async (ctx) => {
           const p = '/test/fixtures/user.json';
           const sent = await send(ctx, p, { maxage: 1234 });
-          expect(sent).toBe(path.join(__dirname, '/fixtures/user.json'));
+          assert.equal(sent, path.join(__dirname, '/fixtures/user.json'));
         });
 
         server = app.listen();
@@ -500,7 +496,7 @@ describe('send(ctx, file)', () => {
             immutable: true,
             maxage: 31536000000,
           });
-          expect(sent).toBe(path.join(__dirname, '/fixtures/user.json'));
+          assert.equal(sent, path.join(__dirname, '/fixtures/user.json'));
         });
 
         server = app.listen();
@@ -527,7 +523,7 @@ describe('send(ctx, file)', () => {
         await request(server)
           .get('/')
           .expect((res) => {
-            expect(res.header['cache-control']).toBeUndefined();
+            assert.equal(res.header['cache-control'], undefined);
           })
           .expect(404);
       });
@@ -766,11 +762,12 @@ describe('send(ctx, file)', () => {
       app.use(async (ctx) => {
         await send(ctx, testFilePath, {
           setHeaders: function (res, path, stats) {
-            expect(path.slice(-normalizedTestFilePath.length)).toBe(
-              normalizedTestFilePath
+            assert.equal(
+              path.slice(-normalizedTestFilePath.length),
+              normalizedTestFilePath,
             );
-            expect(stats.size).toBe(18);
-            expect(res).toBeTruthy();
+            assert.equal(stats.size, 18);
+            assert.ok(res);
 
             // these can be set
             res.setHeader('Cache-Control', 'max-age=0,must-revalidate');
@@ -811,8 +808,7 @@ describe('send(ctx, file)', () => {
 
   it('should cleanup on socket error', async () => {
     const app = new Koa();
-    // @ts-ignore
-    let stream;
+    let stream: ReadStream | undefined;
 
     app.use(async (ctx) => {
       await send(ctx, '/test/fixtures/user.json');
@@ -820,13 +816,8 @@ describe('send(ctx, file)', () => {
       ctx.socket.emit('error', new Error('boom'));
     });
 
-    try {
-      server = app.listen();
-      await request(server).get('/');
-    } catch (error) {
-      expect(error).toBeTruthy();
-      // @ts-ignore
-      expect(stream.destroyed).toBeTruthy();
-    }
+    server = app.listen();
+    await request(server).get('/').expect(400);
+    assert.ok(stream?.destroyed);
   });
 });

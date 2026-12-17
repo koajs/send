@@ -6,8 +6,8 @@ import asyncFs from 'node:fs/promises';
 import path from 'node:path';
 import safeResolvePath from 'resolve-path';
 import createError from 'http-errors';
-import type {SendOptions, ParameterizedContext} from './send.types';
-import {isPathExists, isPathHidden, getFileType} from './send.utils';
+import type { SendOptions, ParameterizedContext } from './send.types';
+import { isPathExists, isPathHidden, getFileType } from './send.utils';
 
 /**
  * Send file at `path` with the
@@ -31,7 +31,7 @@ export async function send(
   const root = opts.root ? path.resolve(opts.root) : '';
   const trailingSlash = filePath.at(-1) === '/';
   filePath = filePath.slice(path.parse(filePath).root.length);
-  const {index} = opts;
+  const { index } = opts;
   const maxage = opts.maxage || opts.maxAge || 0;
   const immutable = opts.immutable || false;
   const hidden = opts.hidden || false;
@@ -39,7 +39,7 @@ export async function send(
   const extensions = Array.isArray(opts.extensions) ? opts.extensions : false;
   const brotli = opts.brotli !== false;
   const gzip = opts.gzip !== false;
-  const {setHeaders} = opts;
+  const { setHeaders } = opts;
   if (setHeaders && typeof setHeaders !== 'function')
     throw new TypeError('option setHeaders must be function');
 
