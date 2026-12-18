@@ -80,7 +80,7 @@ If you want to edit any other header, simply set them before calling `send`.
 ## Example
 
 ```js
-const send = require("@koa/send");
+const { send } = require("@koa/send");
 const Koa = require("koa");
 const app = new Koa();
 
