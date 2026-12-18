@@ -23,7 +23,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git://github.com/koajs/send.git"
+    "url": "git+https://github.com/koajs/send.git"
   },
   "contributors": [
     {
