@@ -1,5 +1,5 @@
-import type {Stats} from 'node:fs';
-import type {ParameterizedContext} from 'koa';
+import type { Stats } from 'node:fs';
+import type { ParameterizedContext } from 'koa';
 
 type SetHeaders = (
   res: ParameterizedContext['res'],
@@ -51,4 +51,4 @@ export type SendOptions = {
   extensions?: string[] | false;
 };
 
-export {type ParameterizedContext} from 'koa';
+export { type ParameterizedContext } from 'koa';
