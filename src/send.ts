@@ -57,6 +57,22 @@ export async function send(
   // hidden file support, ignore
   if (!hidden && isPathHidden(root, filePath)) return;
 
+  // resolve extensions first so the precompressed variant
+  // of the matched file can be served below
+  if (extensions && !path.basename(filePath).includes('.')) {
+    for (let ext of extensions) {
+      if (typeof ext !== 'string')
+        throw new TypeError(
+          'option extensions must be array of strings or false',
+        );
+      if (!ext.startsWith('.')) ext = `.${ext}`;
+      if (await isPathExists(`${filePath}${ext}`)) {
+        filePath = `${filePath}${ext}`;
+        break;
+      }
+    }
+  }
+
   // serve brotli file when possible otherwise gzipped file when possible
   let encodingExt = '';
   if (
@@ -77,20 +93,6 @@ export async function send(
     ctx.set('Content-Encoding', 'gzip');
     ctx.res.removeHeader('Content-Length');
     encodingExt = '.gz';
-  }
-
-  if (extensions && !path.basename(filePath).includes('.')) {
-    for (let ext of extensions) {
-      if (typeof ext !== 'string')
-        throw new TypeError(
-          'option extensions must be array of strings or false',
-        );
-      if (!ext.startsWith('.')) ext = `.${ext}`;
-      if (await isPathExists(`${filePath}${ext}`)) {
-        filePath = `${filePath}${ext}`;
-        break;
-      }
-    }
   }
 
   // stat
