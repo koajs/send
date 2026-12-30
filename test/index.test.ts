@@ -672,6 +672,27 @@ describe('send(ctx, file)', () => {
       });
     });
 
+    describe('when the matched file has a precompressed variant', () => {
+      it('should serve the .gz variant of the matched file', async () => {
+        const app = new Koa();
+
+        app.use(async (ctx) => {
+          await send(ctx, 'test/fixtures/gzip', {
+            extensions: ['json'],
+          });
+        });
+
+        server = app.listen();
+        await request(server)
+          .get('/')
+          .set('Accept-Encoding', 'gzip, deflate, identity')
+          .expect('Content-Encoding', 'gzip')
+          .expect('Content-Length', '48')
+          .expect('{ "name": "tobi" }')
+          .expect(200);
+      });
+    });
+
     describe('when trying to get a file without extension with matching .extensions sufficed with other dots in path', () => {
       it('should 200', async () => {
         const app = new Koa();
